@@ -1,0 +1,503 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Mi Perfil - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Mi Perfil</span>
+    </div>
+</div>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="profile-layout">
+            <!-- SIDEBAR -->
+            <aside class="profile-sidebar">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        {% if perfil.imagen %}
+                        <img src="{{ perfil.imagen.url }}" alt="{{ user.username }}">
+                        {% else %}
+                        <i class="fas fa-user"></i>
+                        {% endif %}
+                    </div>
+                    <h3>{{ perfil.nombre_completo|default:user.username }}</h3>
+                    <p class="profile-email">{{ user.email }}</p>
+                </div>
+
+                <nav class="profile-menu">
+                    <a href="{% url 'usuarios:perfil' %}" class="menu-item active">
+                        <i class="fas fa-user"></i> Mi Perfil
+                    </a>
+                    <a href="{% url 'usuarios:editar_perfil' %}" class="menu-item">
+                        <i class="fas fa-edit"></i> Editar Perfil
+                    </a>
+                    <a href="{% url 'tienda:mis_pedidos' %}" class="menu-item">
+                        <i class="fas fa-box"></i> Mis Pedidos
+                    </a>
+                    <a href="{% url 'usuarios:cambiar_password' %}" class="menu-item">
+                        <i class="fas fa-lock"></i> Cambiar Contraseña
+                    </a>
+                    <a href="{% url 'usuarios:logout' %}" class="menu-item logout">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <div class="profile-content">
+                <div class="content-header">
+                    <h1>Mi Perfil</h1>
+                    <a href="{% url 'usuarios:editar_perfil' %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Editar Perfil
+                    </a>
+                </div>
+
+                <!-- INFORMACIÓN PERSONAL -->
+                <div class="info-card">
+                    <h2><i class="fas fa-user-circle"></i> Información Personal</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Nombre Completo:</label>
+                            <span>{{ user.first_name }} {{ user.last_name|default:"No especificado" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Usuario:</label>
+                            <span>{{ user.username }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Email:</label>
+                            <span>{{ user.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Teléfono:</label>
+                            <span>{{ perfil.telefono|default:"No especificado" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Fecha de Nacimiento:</label>
+                            <span>{{ perfil.fecha_nacimiento|date:"d/m/Y"|default:"No especificado" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Miembro desde:</label>
+                            <span>{{ perfil.fecha_creacion|date:"d/m/Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIRECCIÓN -->
+                <div class="info-card">
+                    <h2><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h2>
+                    {% if perfil.tiene_direccion %}
+                    <div class="address-box">
+                        <p><strong>{{ perfil.direccion }}</strong></p>
+                        <p>{{ perfil.ciudad }}, {{ perfil.departamento }}</p>
+                        {% if perfil.codigo_postal %}
+                        <p>Código Postal: {{ perfil.codigo_postal }}</p>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>No has configurado una dirección de envío</p>
+                        <a href="{% url 'usuarios:editar_perfil' %}" class="btn btn-secondary">
+                            <i class="fas fa-plus"></i> Agregar Dirección
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- PEDIDOS RECIENTES -->
+                <div class="info-card">
+                    <h2><i class="fas fa-box"></i> Pedidos Recientes</h2>
+                    {% if pedidos_recientes %}
+                    <div class="orders-list">
+                        {% for pedido in pedidos_recientes %}
+                        <div class="order-item">
+                            <div class="order-header">
+                                <span class="order-number">#{{ pedido.numero_pedido }}</span>
+                                <span class="order-status status-{{ pedido.estado }}">
+                                    {{ pedido.get_estado_display }}
+                                </span>
+                            </div>
+                            <div class="order-info">
+                                <span><i class="fas fa-calendar"></i> {{ pedido.fecha_pedido|date:"d/m/Y" }}</span>
+                                <span><i class="fas fa-box"></i> {{ pedido.cantidad_items }} items</span>
+                                <span><i class="fas fa-dollar-sign"></i> ${{ pedido.total|floatformat:0 }}</span>
+                            </div>
+                            <a href="{% url 'tienda:detalle_pedido' pedido.numero_pedido %}" class="btn-view-order">
+                                Ver Detalles <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'tienda:mis_pedidos' %}" class="btn btn-outline">
+                        Ver Todos los Pedidos <i class="fas fa-arrow-right"></i>
+                    </a>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <p>No has realizado ningún pedido aún</p>
+                        <a href="{% url 'tienda:lista_productos' %}" class="btn btn-primary">
+                            <i class="fas fa-shopping-bag"></i> Explorar Productos
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- PREFERENCIAS -->
+                <div class="info-card">
+                    <h2><i class="fas fa-cog"></i> Preferencias</h2>
+                    <div class="preferences-list">
+                        <div class="preference-item">
+                            <div>
+                                <i class="fas fa-bell"></i>
+                                <span>Notificaciones</span>
+                            </div>
+                            <span class="badge {% if perfil.recibir_notificaciones %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ perfil.recibir_notificaciones|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                        <div class="preference-item">
+                            <div>
+                                <i class="fas fa-gift"></i>
+                                <span>Ofertas y Promociones</span>
+                            </div>
+                            <span class="badge {% if perfil.recibir_ofertas %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ perfil.recibir_ofertas|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.profile-section {
+    padding: 40px 0 80px;
+    background: var(--gris-claro);
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 30px;
+}
+
+.profile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: var(--sombra);
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    overflow: hidden;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-card h3 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 5px;
+}
+
+.profile-email {
+    color: var(--gris-texto);
+    font-size: 14px;
+}
+
+.profile-menu {
+    background: var(--blanco);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    color: var(--gris-medio);
+    font-weight: 600;
+    transition: var(--transicion);
+    border-left: 3px solid transparent;
+}
+
+.menu-item:hover {
+    background: var(--gris-claro);
+    border-left-color: var(--rojo-acento);
+}
+
+.menu-item.active {
+    background: var(--gris-claro);
+    border-left-color: var(--rojo-acento);
+    color: var(--negro);
+}
+
+.menu-item.logout {
+    color: #dc3545;
+}
+
+.menu-item.logout:hover {
+    background: #fee;
+}
+
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.content-header h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--negro);
+}
+
+.info-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: var(--sombra);
+}
+
+.info-card h2 {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.info-card h2 i {
+    color: var(--rojo-acento);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-item label {
+    font-weight: 700;
+    color: var(--gris-texto);
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.info-item span {
+    color: var(--negro);
+    font-size: 16px;
+}
+
+.address-box {
+    background: var(--gris-claro);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--rojo-acento);
+}
+
+.address-box p {
+    margin-bottom: 8px;
+    color: var(--gris-medio);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: var(--gris-claro);
+    margin-bottom: 20px;
+}
+
+.empty-state p {
+    color: var(--gris-texto);
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.order-item {
+    background: var(--gris-claro);
+    padding: 20px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.order-number {
+    font-weight: 900;
+    color: var(--negro);
+    font-size: 16px;
+}
+
+.order-status {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-pendiente { background: #ffc107; color: #000; }
+.status-confirmado { background: #17a2b8; color: #fff; }
+.status-enviado { background: #007bff; color: #fff; }
+.status-entregado { background: #28a745; color: #fff; }
+.status-cancelado { background: #dc3545; color: #fff; }
+
+.order-info {
+    display: flex;
+    gap: 20px;
+    color: var(--gris-texto);
+    font-size: 14px;
+}
+
+.btn-view-order {
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: var(--transicion);
+}
+
+.btn-view-order:hover {
+    background: var(--rojo-acento);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--negro);
+    border: 2px solid var(--negro);
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transicion);
+}
+
+.btn-outline:hover {
+    background: var(--negro);
+    color: var(--blanco);
+}
+
+.preferences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.preference-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: var(--gris-claro);
+    border-radius: 8px;
+}
+
+.preference-item > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.preference-item i {
+    color: var(--rojo-acento);
+    font-size: 20px;
+}
+
+.badge {
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.badge-danger {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+@media (max-width: 992px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

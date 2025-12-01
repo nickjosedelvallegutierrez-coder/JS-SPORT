@@ -1,0 +1,1321 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Finalizar Compra - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{% url 'tienda:ver_carrito' %}">Carrito</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Checkout</span>
+    </div>
+</div>
+
+<section class="checkout-section">
+    <div class="container">
+        <h1 class="checkout-title">
+            <i class="fas fa-credit-card"></i> Finalizar Compra
+        </h1>
+
+        <div class="checkout-layout">
+            <!-- FORMULARIO DE CHECKOUT -->
+            <div class="checkout-form-container">
+                <form method="post" class="checkout-form">
+                    {% csrf_token %}
+
+                    <!-- INFORMACIÓN DE CONTACTO -->
+                    <div class="checkout-section-card">
+                        <h2><i class="fas fa-user"></i> Información de Contacto</h2>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="id_nombre_completo">Nombre Completo *</label>
+                                {{ form.nombre_completo }}
+                                {% if form.nombre_completo.errors %}
+                                <span class="error-message">{{ form.nombre_completo.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_telefono">Teléfono *</label>
+                                {{ form.telefono }}
+                                {% if form.telefono.errors %}
+                                <span class="error-message">{{ form.telefono.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_email">Correo Electrónico *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <span class="error-message">{{ form.email.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- DIRECCIÓN DE ENVÍO -->
+                    <div class="checkout-section-card">
+                        <h2><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h2>
+                        
+                        <div class="form-group">
+                            <label for="id_direccion">Dirección Completa *</label>
+                            {{ form.direccion }}
+                            {% if form.direccion.errors %}
+                            <span class="error-message">{{ form.direccion.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="id_ciudad">Ciudad *</label>
+                                {{ form.ciudad }}
+                                {% if form.ciudad.errors %}
+                                <span class="error-message">{{ form.ciudad.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_departamento">Departamento *</label>
+                                {{ form.departamento }}
+                                {% if form.departamento.errors %}
+                                <span class="error-message">{{ form.departamento.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_codigo_postal">Código Postal (Opcional)</label>
+                            {{ form.codigo_postal }}
+                        </div>
+                    </div>
+
+                    <!-- MÉTODO DE PAGO -->
+                    <div class="checkout-section-card">
+                        <h2><i class="fas fa-credit-card"></i> Método de Pago</h2>
+                        
+                        <div class="payment-methods">
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="efectivo" checked required>
+                                <div class="payment-card">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <span>Efectivo Contra Entrega</span>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="tarjeta" required>
+                                <div class="payment-card">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Tarjeta Crédito/Débito</span>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="pse" required>
+                                <div class="payment-card">
+                                    <i class="fas fa-university"></i>
+                                    <span>PSE</span>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="nequi" required>
+                                <div class="payment-card payment-nequi">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <span>Nequi</span>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="daviplata" required>
+                                <div class="payment-card payment-daviplata">
+                                    <i class="fas fa-wallet"></i>
+                                    <span>Daviplata</span>
+                                </div>
+                            </label>
+
+                            <label class="payment-option">
+                                <input type="radio" name="metodo_pago" value="transferencia" required>
+                                <div class="payment-card">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <span>Transferencia Bancaria</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- INFO ADICIONAL SEGÚN MÉTODO -->
+                        <div class="payment-info" id="paymentInfo" style="display: none; margin-top: 20px;">
+                            <!-- PSE Info -->
+                            <div class="payment-info-box" data-method="pse">
+                                <div class="info-header">
+                                    <i class="fas fa-university"></i>
+                                    <h4>Pago con PSE</h4>
+                                </div>
+                                <p>Selecciona tu banco para continuar con el pago</p>
+                                
+                                <form class="pse-form" id="pseForm">
+                                    <div class="pse-form-group">
+                                        <label>Tipo de Persona</label>
+                                        <select>
+                                            <option value="">Selecciona...</option>
+                                            <option value="natural">Persona Natural</option>
+                                            <option value="juridica">Persona Jurídica</option>
+                                        </select>
+                                    </div>
+                                    <div class="pse-form-group">
+                                        <label>Selecciona tu Banco</label>
+                                        <select>
+                                            <option value="">Selecciona tu banco...</option>
+                                            <option value="bancolombia">Bancolombia</option>
+                                            <option value="davivienda">Davivienda</option>
+                                            <option value="bbva">BBVA</option>
+                                            <option value="bogota">Banco de Bogotá</option>
+                                            <option value="occidente">Banco de Occidente</option>
+                                            <option value="popular">Banco Popular</option>
+                                            <option value="av_villas">AV Villas</option>
+                                            <option value="colpatria">Scotiabank Colpatria</option>
+                                            <option value="agrario">Banco Agrario</option>
+                                        </select>
+                                    </div>
+                                    <div class="pse-amount">
+                                        <strong>Total a pagar:</strong>
+                                        <span>${{ carrito.subtotal|add:costo_envio|floatformat:0 }}</span>
+                                    </div>
+                                    <button type="button" class="btn-pse-redirect" onclick="redirectPSE()">
+                                        <i class="fas fa-external-link-alt"></i> Ir a PSE
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Nequi Info -->
+                            <div class="payment-info-box payment-box-nequi" data-method="nequi">
+                                <div class="info-header">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <h4>Pago con Nequi</h4>
+                                </div>
+                                <p>Escanea el código QR con tu app de Nequi para pagar</p>
+                                
+                                <div class="qr-code-container">
+                                    <div class="qr-code">
+                                        <canvas id="qrCodeNequi"></canvas>
+                                    </div>
+                                    <div class="qr-amount">
+                                        <strong>Monto a pagar:</strong>
+                                        <span class="qr-price">${{ carrito.subtotal|add:costo_envio|floatformat:0 }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="nequi-steps">
+                                    <div class="step">
+                                        <span class="step-number">1</span>
+                                        <p>Abre Nequi</p>
+                                    </div>
+                                    <div class="step">
+                                        <span class="step-number">2</span>
+                                        <p>Escanea QR</p>
+                                    </div>
+                                    <div class="step">
+                                        <span class="step-number">3</span>
+                                        <p>Confirma</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Daviplata Info -->
+                            <div class="payment-info-box payment-box-daviplata" data-method="daviplata">
+                                <div class="info-header">
+                                    <i class="fas fa-wallet"></i>
+                                    <h4>Pago con Daviplata</h4>
+                                </div>
+                                <p>Ingresa los datos de tu cuenta Daviplata</p>
+                                
+                                <form class="daviplata-form" id="daviForm">
+                                    <div class="davi-form-group">
+                                        <label>Número de Celular</label>
+                                        <input type="tel" placeholder="300 123 4567" maxlength="10">
+                                    </div>
+                                    <div class="davi-form-group">
+                                        <label>Clave Daviplata (4 dígitos)</label>
+                                        <input type="password" placeholder="••••" maxlength="4">
+                                    </div>
+                                    <div class="davi-amount">
+                                        <strong>Total a debitar:</strong>
+                                        <span>${{ carrito.subtotal|add:costo_envio|floatformat:0 }}</span>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Tarjeta Info -->
+                            <div class="payment-info-box" data-method="tarjeta">
+                                <div class="info-header">
+                                    <i class="fas fa-credit-card"></i>
+                                    <h4>Pago con Tarjeta</h4>
+                                </div>
+                                <p>Ingresa los datos de tu tarjeta de crédito o débito</p>
+                                
+                                <form class="card-form" id="cardForm">
+                                    <div class="card-form-group">
+                                        <label>Número de Tarjeta</label>
+                                        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber">
+                                        <div class="card-brands-icon">
+                                            <i class="fab fa-cc-visa"></i>
+                                            <i class="fab fa-cc-mastercard"></i>
+                                            <i class="fab fa-cc-amex"></i>
+                                        </div>
+                                    </div>
+                                    <div class="card-form-group">
+                                        <label>Nombre en la Tarjeta</label>
+                                        <input type="text" placeholder="NOMBRE APELLIDO">
+                                    </div>
+                                    <div class="card-row">
+                                        <div class="card-form-group">
+                                            <label>Fecha de Vencimiento</label>
+                                            <input type="text" placeholder="MM/AA" maxlength="5" id="cardExpiry">
+                                        </div>
+                                        <div class="card-form-group">
+                                            <label>CVV</label>
+                                            <input type="text" placeholder="123" maxlength="4" id="cardCVV">
+                                        </div>
+                                    </div>
+                                    <div class="card-amount">
+                                        <strong>Total a cobrar:</strong>
+                                        <span>${{ carrito.subtotal|add:costo_envio|floatformat:0 }}</span>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Efectivo Info -->
+                            <div class="payment-info-box" data-method="efectivo">
+                                <div class="info-header">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <h4>Pago Contra Entrega</h4>
+                                </div>
+                                <p>Paga en efectivo cuando recibas tu pedido. Sin complicaciones.</p>
+                                <ul>
+                                    <li>✓ Sin necesidad de pago anticipado</li>
+                                    <li>✓ Verifica tu pedido antes de pagar</li>
+                                    <li>✓ Disponible en tu ciudad</li>
+                                </ul>
+                            </div>
+
+                            <!-- Transferencia Info -->
+                            <div class="payment-info-box" data-method="transferencia">
+                                <div class="info-header">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <h4>Transferencia Bancaria</h4>
+                                </div>
+                                <p>Realiza una transferencia a nuestra cuenta bancaria.</p>
+                                <div class="bank-info">
+                                    <p><strong>Banco:</strong> Bancolombia</p>
+                                    <p><strong>Cuenta:</strong> Ahorros 123-456789-01</p>
+                                    <p><strong>Titular:</strong> JS SPORT SAS</p>
+                                    <p><strong>NIT:</strong> 900.123.456-7</p>
+                                </div>
+                                <p class="note">⚠️ Envía el comprobante a: pagos@jssport.com</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NOTAS ADICIONALES -->
+                    <div class="checkout-section-card">
+                        <h2><i class="fas fa-comment"></i> Notas Adicionales (Opcional)</h2>
+                        <div class="form-group">
+                            {{ form.notas }}
+                        </div>
+                    </div>
+
+                    <!-- TÉRMINOS Y CONDICIONES -->
+                    <div class="checkout-terms">
+                        <label class="checkbox-label">
+                            <input type="checkbox" required>
+                            <span>He leído y acepto los <a href="{% url 'tienda:terminos_condiciones' %}" target="_blank">términos y condiciones</a></span>
+                        </label>
+                    </div>
+
+                    <button type="button" class="btn-place-order" onclick="enviarPedido()">
+    <i class="fas fa-check-circle"></i> Realizar Pedido
+</button>
+                </form>
+            </div>
+
+            <!-- RESUMEN DEL PEDIDO -->
+            <div class="order-summary-container">
+                <div class="order-summary-card">
+                    <h2>Resumen del Pedido</h2>
+
+                    <!-- PRODUCTOS -->
+                    <div class="summary-products">
+                        {% for item in carrito.items.all %}
+                        <div class="summary-product-item">
+                            <div class="summary-product-image">
+                                {% if item.producto.imagen_principal %}
+                                <img src="{{ item.producto.imagen_principal.url }}" alt="{{ item.producto.nombre }}">
+                                {% else %}
+                                <div class="no-image"><i class="fas fa-image"></i></div>
+                                {% endif %}
+                            </div>
+                            <div class="summary-product-info">
+                                <h4>{{ item.producto.nombre }}</h4>
+                                <p>Talla: {{ item.talla.talla }} | Cant: {{ item.cantidad }}</p>
+                            </div>
+                            <div class="summary-product-price">
+                                ${{ item.total|floatformat:0 }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <!-- TOTALES -->
+                    <div class="summary-totals">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>${{ carrito.subtotal|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Envío:</span>
+                            <span>${{ costo_envio|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total:</span>
+                            <span>${{ carrito.subtotal|add:costo_envio|floatformat:0 }}</span>
+                        </div>
+                    </div>
+
+                    <!-- GARANTÍAS -->
+                    <div class="summary-badges">
+                        <div class="badge-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Compra Segura</span>
+                        </div>
+                        <div class="badge-item">
+                            <i class="fas fa-truck"></i>
+                            <span>Envío Garantizado</span>
+                        </div>
+                        <div class="badge-item">
+                            <i class="fas fa-undo"></i>
+                            <span>30 Días Devolución</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.checkout-section {
+    padding: 40px 0 80px;
+    background: var(--gris-claro);
+}
+
+.checkout-title {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 40px;
+}
+
+.checkout-form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.checkout-section-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: var(--sombra);
+}
+
+.checkout-section-card h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.checkout-section-card h2 i {
+    color: var(--rojo-acento);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 700;
+    color: var(--negro);
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--gris-claro);
+    border-radius: 8px;
+    font-size: 15px;
+    transition: var(--transicion);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--negro);
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.payment-option input {
+    display: none;
+}
+
+.payment-card {
+    padding: 20px;
+    border: 2px solid var(--gris-claro);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transicion);
+}
+
+.payment-card i {
+    font-size: 32px;
+    color: var(--gris-texto);
+    margin-bottom: 10px;
+    display: block;
+}
+
+.payment-card span {
+    font-weight: 700;
+    color: var(--gris-medio);
+    font-size: 14px;
+}
+
+.payment-option input:checked + .payment-card {
+    border-color: var(--rojo-acento);
+    background: rgba(255, 0, 0, 0.05);
+}
+
+.payment-option input:checked + .payment-card i {
+    color: var(--rojo-acento);
+}
+
+.payment-option input:checked + .payment-card span {
+    color: var(--negro);
+}
+
+.payment-nequi {
+    background: linear-gradient(135deg, #FF006E 0%, #FF4D94 100%) !important;
+    border-color: #FF006E !important;
+}
+
+.payment-nequi i,
+.payment-nequi span {
+    color: var(--blanco) !important;
+}
+
+.payment-daviplata {
+    background: linear-gradient(135deg, #ED1C24 0%, #FF4444 100%) !important;
+    border-color: #ED1C24 !important;
+}
+
+.payment-daviplata i,
+.payment-daviplata span {
+    color: var(--blanco) !important;
+}
+
+.checkout-terms {
+    background: var(--blanco);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: var(--sombra);
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.checkbox-label a {
+    color: var(--rojo-acento);
+    font-weight: 700;
+}
+
+.btn-place-order {
+    width: 100%;
+    background: var(--rojo-acento);
+    color: var(--blanco);
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transicion);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(255, 0, 0, 0.3);
+}
+
+.btn-place-order:hover {
+    background: #cc0000;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+}
+
+.order-summary-container {
+    position: sticky;
+    top: 100px;
+    height: fit-content;
+}
+
+.order-summary-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: var(--sombra);
+}
+
+.order-summary-card h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 25px;
+}
+
+.summary-products {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-product-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: var(--gris-claro);
+    border-radius: 10px;
+}
+
+.summary-product-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--blanco);
+}
+
+.summary-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gris-medio);
+    color: var(--blanco);
+}
+
+.summary-product-info {
+    flex: 1;
+}
+
+.summary-product-info h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--negro);
+    margin-bottom: 5px;
+}
+
+.summary-product-info p {
+    font-size: 13px;
+    color: var(--gris-texto);
+}
+
+.summary-product-price {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--negro);
+}
+
+.summary-divider {
+    height: 2px;
+    background: var(--gris-claro);
+    margin: 20px 0;
+}
+
+.summary-totals {
+    margin-bottom: 25px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: var(--gris-medio);
+}
+
+.summary-total {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--negro);
+    padding-top: 15px;
+    border-top: 2px solid var(--gris-claro);
+    margin-top: 10px;
+}
+
+.summary-total span:last-child {
+    color: var(--rojo-acento);
+}
+
+.summary-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 2px solid var(--gris-claro);
+}
+
+.badge-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gris-texto);
+    font-size: 14px;
+}
+
+.badge-item i {
+    color: #28a745;
+    font-size: 18px;
+}
+
+.payment-info-box {
+    background: var(--gris-claro);
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+}
+
+.payment-info-box.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+.info-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.info-header i {
+    font-size: 24px;
+    color: var(--rojo-acento);
+}
+
+.info-header h4 {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--negro);
+}
+
+.payment-info-box p {
+    color: var(--gris-medio);
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.payment-info-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.payment-info-box ul li {
+    padding: 8px 0;
+    color: var(--gris-medio);
+}
+
+.payment-box-nequi {
+    background: linear-gradient(135deg, #FF006E 0%, #FF4D94 100%);
+    color: var(--blanco);
+}
+
+.payment-box-nequi .info-header i,
+.payment-box-nequi .info-header h4,
+.payment-box-nequi p {
+    color: var(--blanco);
+}
+
+.qr-code-container {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.qr-code {
+    background: var(--blanco);
+    padding: 20px;
+    border-radius: 15px;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    margin-bottom: 15px;
+}
+
+.qr-code canvas {
+    display: block;
+}
+
+.qr-amount {
+    background: var(--blanco);
+    padding: 15px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.qr-amount strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #FF006E;
+}
+
+.qr-price {
+    font-size: 32px;
+    font-weight: 900;
+    color: #FF006E;
+}
+
+.nequi-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.step {
+    text-align: center;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: var(--blanco);
+    color: #FF006E;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    margin: 0 auto 10px;
+}
+
+.step p {
+    color: var(--blanco);
+    font-size: 13px;
+    margin: 0;
+}
+
+.payment-box-daviplata {
+    background: linear-gradient(135deg, #ED1C24 0%, #FF4444 100%);
+    color: var(--blanco);
+}
+
+.payment-box-daviplata .info-header i,
+.payment-box-daviplata .info-header h4,
+.payment-box-daviplata p {
+    color: var(--blanco);
+}
+
+.daviplata-form,
+.pse-form,
+.card-form {
+    margin-top: 20px;
+}
+
+.davi-form-group,
+.pse-form-group,
+.card-form-group {
+    margin-bottom: 15px;
+}
+
+.davi-form-group label,
+.pse-form-group label,
+.card-form-group label {
+    display: block;
+    color: var(--blanco);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.payment-box-daviplata input,
+.payment-box-daviplata select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--negro);
+    font-weight: 600;
+}
+
+.davi-amount,
+.pse-amount,
+.card-amount {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+.davi-amount strong,
+.pse-amount strong,
+.card-amount strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--blanco);
+}
+
+.davi-amount span,
+.pse-amount span,
+.card-amount span {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--blanco);
+}
+
+.pse-form-group select,
+.pse-form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--gris-claro);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.pse-form-group label {
+    color: var(--negro);
+}
+
+.pse-amount strong,
+.pse-amount span {
+    color: var(--negro);
+}
+
+.pse-amount {
+    background: var(--gris-claro);
+    border: 2px solid #00A8E8;
+}
+
+.btn-pse-redirect {
+    width: 100%;
+    background: #00A8E8;
+    color: var(--blanco);
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: var(--transicion);
+}
+
+.btn-pse-redirect:hover {
+    background: #0077B6;
+    transform: translateY(-2px);
+}
+
+.card-form-group {
+    position: relative;
+}
+
+.card-form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--gris-claro);
+    border-radius: 8px;
+    font-size: 16px;
+    transition: var(--transicion);
+}
+
+.card-form-group input:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+.card-form-group label {
+    color: var(--negro);
+}
+
+.card-brands-icon {
+    position: absolute;
+    right: 15px;
+    top: 38px;
+    display: flex;
+    gap: 8px;
+    font-size: 24px;
+    opacity: 0.5;
+}
+
+.card-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+}
+
+.card-amount {
+    background: var(--gris-claro);
+    border: 2px solid #28a745;
+}
+
+.card-amount strong,
+.card-amount span {
+    color: var(--negro);
+}
+
+.bank-info {
+    background: var(--blanco);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.bank-info p {
+    margin-bottom: 8px;
+    color: var(--negro);
+}
+
+.note {
+    background: #fff3cd;
+    padding: 10px;
+    border-radius: 6px;
+    border-left: 4px solid #ffc107;
+    color: #856404 !important;
+    font-size: 14px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 992px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .payment-methods {
+        grid-template-columns: 1fr;
+    }
+    
+    .order-summary-container {
+        position: static;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentRadios = document.querySelectorAll('input[name="metodo_pago"]');
+    const paymentInfo = document.getElementById('paymentInfo');
+    const paymentInfoBoxes = document.querySelectorAll('.payment-info-box');
+    
+    paymentRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const selectedMethod = this.value;
+            paymentInfo.style.display = 'block';
+            
+            paymentInfoBoxes.forEach(box => {
+                box.classList.remove('active');
+            });
+            
+            const targetBox = document.querySelector(`[data-method="${selectedMethod}"]`);
+            if (targetBox) {
+                targetBox.classList.add('active');
+                
+                if (selectedMethod === 'nequi') {
+                    generateNequiQR();
+                }
+            }
+        });
+    });
+    
+    if (paymentRadios.length > 0) {
+        paymentRadios[0].dispatchEvent(new Event('change'));
+    }
+    
+    const cardNumber = document.getElementById('cardNumber');
+    if (cardNumber) {
+        cardNumber.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+    }
+    
+    const cardExpiry = document.getElementById('cardExpiry');
+    if (cardExpiry) {
+        cardExpiry.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+    }
+    
+    const cardCVV = document.getElementById('cardCVV');
+    if (cardCVV) {
+        cardCVV.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+    }
+});
+
+function generateNequiQR() {
+    const canvas = document.getElementById('qrCodeNequi');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = 200;
+    canvas.height = 200;
+    
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, 200, 200);
+    
+    ctx.fillStyle = '#000000';
+    for (let i = 0; i < 20; i++) {
+        for (let j = 0; j < 20; j++) {
+            if (Math.random() > 0.5) {
+                ctx.fillRect(i * 10, j * 10, 9, 9);
+            }
+        }
+    }
+    
+    ctx.fillStyle = '#FF006E';
+    ctx.fillRect(80, 80, 40, 40);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText('N', 92, 107);
+}
+
+function redirectPSE() {
+    const form = document.getElementById('pseForm');
+    const selects = form.querySelectorAll('select');
+    let isValid = true;
+    
+    selects.forEach(select => {
+        if (!select.value) {
+            isValid = false;
+            select.style.borderColor = '#dc3545';
+        } else {
+            select.style.borderColor = '#28a745';
+        }
+    });
+    
+    if (isValid) {
+        const modal = document.createElement('div');
+        modal.className = 'pse-modal';
+        modal.innerHTML = `
+            <div class="pse-modal-content">
+                <div class="pse-loader"></div>
+                <h3>Redirigiendo a PSE...</h3>
+                <p>Por favor espera mientras te conectamos con tu banco de forma segura</p>
+                <div class="pse-progress">
+                    <div class="pse-progress-bar"></div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        setTimeout(() => {
+            alert('🏦 En una tienda real, serías redirigido a la plataforma PSE de tu banco.\n\nPor ahora, solo procede con el pedido normal.');
+            modal.remove();
+        }, 3000);
+    } else {
+        alert('⚠️ Por favor completa todos los campos');
+    }
+}
+
+const style = document.createElement('style');
+style.textContent = `
+    .pse-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s;
+    }
+    
+    .pse-modal-content {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        max-width: 400px;
+    }
+    
+    .pse-loader {
+        width: 60px;
+        height: 60px;
+        border: 6px solid #f3f3f3;
+        border-top: 6px solid #00A8E8;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        animation: spin 1s linear infinite;
+    }
+    
+    .pse-modal-content h3 {
+        margin-bottom: 10px;
+        color: var(--negro);
+    }
+    
+    .pse-modal-content p {
+        color: var(--gris-texto);
+        margin-bottom: 20px;
+    }
+    
+    .pse-progress {
+        width: 100%;
+        height: 4px;
+        background: #f3f3f3;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+    
+    .pse-progress-bar {
+        width: 0%;
+        height: 100%;
+        background: #00A8E8;
+        animation: progress 3s ease-in-out;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes progress {
+        0% { width: 0%; }
+        100% { width: 100%; }
+    }
+`;
+document.head.appendChild(style);
+function enviarPedido() {
+    console.log('Botón clickeado!');
+    
+    const form = document.querySelector('.checkout-form');
+    
+    // Remover validación de inputs internos
+    document.querySelectorAll('.payment-info-box input, .payment-info-box select').forEach(input => {
+        input.removeAttribute('required');
+    });
+    
+    // Verificar método de pago
+    const metodoPago = document.querySelector('input[name="metodo_pago"]:checked');
+    if (!metodoPago) {
+        alert('Por favor selecciona un método de pago');
+        return;
+    }
+    
+    // Verificar campos requeridos principales
+    const nombre = form.querySelector('[name="nombre_completo"]');
+    const email = form.querySelector('[name="email"]');
+    const telefono = form.querySelector('[name="telefono"]');
+    const direccion = form.querySelector('[name="direccion"]');
+    const ciudad = form.querySelector('[name="ciudad"]');
+    const departamento = form.querySelector('[name="departamento"]');
+    
+    if (!nombre.value || !email.value || !telefono.value || !direccion.value || !ciudad.value || !departamento.value) {
+        alert('Por favor completa todos los campos obligatorios');
+        return;
+    }
+    
+    // Verificar términos
+    const terminos = document.querySelector('.checkout-terms input[type="checkbox"]');
+    if (!terminos.checked) {
+        alert('Debes aceptar los términos y condiciones');
+        return;
+    }
+    
+    console.log('Todo correcto, enviando formulario...');
+    form.submit();
+}
+</script>
+
+{% endblock %}

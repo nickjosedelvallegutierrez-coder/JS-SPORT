@@ -1,0 +1,93 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - JS SPORT{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'usuarios/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <span class="logo-text">JS</span>
+                    <span class="logo-sport">SPORT</span>
+                </div>
+                <h2>Iniciar Sesión</h2>
+                <p>Accede a tu cuenta para continuar</p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="id_username">
+                        <i class="fas fa-user"></i> Usuario
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <span class="error-message">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">
+                        <i class="fas fa-lock"></i> Contraseña
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <span class="error-message">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember">
+                        <span>Recordarme</span>
+                    </label>
+                    <a href="{% url 'usuarios:password_reset' %}" class="forgot-password">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-auth-submit">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>O</span>
+            </div>
+
+            <div class="auth-footer">
+                <p>¿No tienes cuenta? 
+                    <a href="{% url 'usuarios:registro' %}">Regístrate aquí</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="auth-features">
+            <div class="feature-item">
+                <i class="fas fa-shopping-bag"></i>
+                <h4>Compra Rápida</h4>
+                <p>Guarda tus preferencias y compra más rápido</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-history"></i>
+                <h4>Historial</h4>
+                <p>Revisa tus pedidos anteriores</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-gift"></i>
+                <h4>Ofertas Exclusivas</h4>
+                <p>Recibe descuentos especiales</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

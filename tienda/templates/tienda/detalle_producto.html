@@ -1,0 +1,298 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} - JS SPORT{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{% url 'tienda:lista_productos' %}">Productos</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ producto.nombre }}</span>
+    </div>
+</div>
+
+<section class="product-detail">
+    <div class="container">
+        <div class="product-detail-grid">
+            <!-- GALERÍA DE IMÁGENES -->
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img id="mainProductImage" src="{% if producto.imagen_principal %}{{ producto.imagen_principal.url }}{% else %}{% static 'tienda/img/no-image.png' %}{% endif %}" alt="{{ producto.nombre }}">
+                    {% if producto.tiene_descuento %}
+                    <div class="product-badge-detail">-{{ producto.porcentaje_descuento }}%</div>
+                    {% endif %}
+                </div>
+                <div class="thumbnail-images">
+                    {% if producto.imagen_principal %}
+                    <img src="{{ producto.imagen_principal.url }}" alt="{{ producto.nombre }}" class="thumbnail active" onclick="changeImage(this)">
+                    {% endif %}
+                    {% if producto.imagen_2 %}
+                    <img src="{{ producto.imagen_2.url }}" alt="{{ producto.nombre }}" class="thumbnail" onclick="changeImage(this)">
+                    {% endif %}
+                    {% if producto.imagen_3 %}
+                    <img src="{{ producto.imagen_3.url }}" alt="{{ producto.nombre }}" class="thumbnail" onclick="changeImage(this)">
+                    {% endif %}
+                    {% if producto.imagen_4 %}
+                    <img src="{{ producto.imagen_4.url }}" alt="{{ producto.nombre }}" class="thumbnail" onclick="changeImage(this)">
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- INFORMACIÓN DEL PRODUCTO -->
+            <div class="product-info-detail">
+                <span class="product-brand-detail">{{ producto.marca.nombre }}</span>
+                <h1 class="product-title-detail">{{ producto.nombre }}</h1>
+                
+                <!-- Precio -->
+                <div class="product-price-detail">
+                    {% if producto.tiene_descuento %}
+                    <span class="price-old-detail">${{ producto.precio|floatformat:0 }}</span>
+                    <span class="price-new-detail">${{ producto.precio_oferta|floatformat:0 }}</span>
+                    <span class="save-detail">Ahorras ${{ producto.precio|add:"-"|add:producto.precio_oferta|floatformat:0 }}</span>
+                    {% else %}
+                    <span class="price-current-detail">${{ producto.precio|floatformat:0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Rating -->
+                {% if promedio_calificacion %}
+                <div class="product-rating">
+                    <div class="stars">
+                        {% for i in "12345" %}
+                        <i class="fas fa-star {% if forloop.counter > promedio_calificacion %}empty{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="rating-count">({{ resenas.count }} reseñas)</span>
+                </div>
+                {% endif %}
+
+                <!-- Descripción corta -->
+                <div class="product-description-short">
+                    <p>{{ producto.descripcion|truncatewords:30 }}</p>
+                </div>
+
+                <!-- Características -->
+                <div class="product-features">
+                    <div class="feature-item">
+                        <i class="fas fa-palette"></i>
+                        <span><strong>Color:</strong> {{ producto.color }}</span>
+                    </div>
+                    {% if producto.material %}
+                    <div class="feature-item">
+                        <i class="fas fa-cube"></i>
+                        <span><strong>Material:</strong> {{ producto.material }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="feature-item">
+                        <i class="fas fa-venus-mars"></i>
+                        <span><strong>Género:</strong> {{ producto.get_genero_display }}</span>
+                    </div>
+                </div>
+
+                <!-- Formulario de agregar al carrito -->
+                <form method="post" action="{% url 'tienda:agregar_al_carrito' producto.id %}" class="add-to-cart-form">
+                    {% csrf_token %}
+                    
+                    <!-- Selector de talla -->
+                    <div class="size-selector">
+                        <label>Selecciona tu talla:</label>
+                        <div class="size-options">
+                            {% for talla in producto.tallas.all %}
+                            {% if talla.disponible %}
+                            <label class="size-option">
+                                <input type="radio" name="talla" value="{{ talla.id }}" required>
+                                <span class="size-label">{{ talla.talla }}</span>
+                            </label>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Cantidad -->
+                    <div class="quantity-selector">
+                        <label>Cantidad:</label>
+                        <div class="quantity-controls">
+                            <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
+                            <input type="number" name="cantidad" id="quantity" value="1" min="1" max="10" readonly>
+                            <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="action-buttons">
+                        {% if user.is_authenticated %}
+                        <button type="submit" class="btn btn-add-to-cart-large">
+                            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                        </button>
+                        {% else %}
+                        <a href="{% url 'usuarios:login' %}?next={{ request.path }}" class="btn btn-add-to-cart-large">
+                            <i class="fas fa-sign-in-alt"></i> Inicia sesión para comprar
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <!-- Stock info -->
+                <div class="stock-info">
+                    {% if producto.stock_total > 0 %}
+                    <i class="fas fa-check-circle text-success"></i>
+                    <span>En stock ({{ producto.stock_total }} unidades disponibles)</span>
+                    {% else %}
+                    <i class="fas fa-times-circle text-danger"></i>
+                    <span>Agotado</span>
+                    {% endif %}
+                </div>
+
+                <!-- Garantías -->
+                <div class="product-guarantees">
+                    <div class="guarantee-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Garantía de satisfacción</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Envío seguro</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-undo-alt"></i>
+                        <span>Devolución gratis</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DESCRIPCIÓN COMPLETA -->
+        <div class="product-tabs">
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="openTab(event, 'description')">Descripción</button>
+                <button class="tab-btn" onclick="openTab(event, 'reviews')">Reseñas ({{ resenas.count }})</button>
+            </div>
+
+            <div id="description" class="tab-content active">
+                <h3>Descripción del Producto</h3>
+                <p>{{ producto.descripcion }}</p>
+            </div>
+
+            <div id="reviews" class="tab-content">
+                <h3>Reseñas de Clientes</h3>
+                
+                {% if user.is_authenticated %}
+                <div class="add-review-section">
+                    <a href="{% url 'tienda:agregar_resena' producto.id %}" class="btn btn-primary">
+                        <i class="fas fa-star"></i> Escribe una reseña
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="reviews-list">
+                    {% for resena in resenas %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-author">
+                                <strong>{{ resena.usuario.username }}</strong>
+                                {% if resena.verificado %}
+                                <span class="verified-badge"><i class="fas fa-check-circle"></i> Compra verificada</span>
+                                {% endif %}
+                            </div>
+                            <div class="review-stars">
+                                {% for i in "12345" %}
+                                <i class="fas fa-star {% if forloop.counter > resena.calificacion %}empty{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="review-date">{{ resena.fecha_creacion|date:"d/m/Y" }}</div>
+                        <div class="review-comment">{{ resena.comentario }}</div>
+                    </div>
+                    {% empty %}
+                    <p class="no-reviews">Aún no hay reseñas para este producto. ¡Sé el primero en dejar una!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTOS RELACIONADOS -->
+        {% if productos_relacionados %}
+        <div class="related-products">
+            <h2 class="section-title">Productos Relacionados</h2>
+            <div class="products-grid">
+                {% for producto_rel in productos_relacionados %}
+                <div class="product-card">
+                    <a href="{% url 'tienda:detalle_producto' producto_rel.slug %}" class="product-image">
+                        {% if producto_rel.imagen_principal %}
+                        <img src="{{ producto_rel.imagen_principal.url }}" alt="{{ producto_rel.nombre }}">
+                        {% else %}
+                        <img src="{% static 'tienda/img/no-image.png' %}" alt="Sin imagen">
+                        {% endif %}
+                    </a>
+                    <div class="product-info">
+                        <span class="product-brand">{{ producto_rel.marca.nombre }}</span>
+                        <h3 class="product-name">
+                            <a href="{% url 'tienda:detalle_producto' producto_rel.slug %}">{{ producto_rel.nombre }}</a>
+                        </h3>
+                        <div class="product-price">
+                            <span class="price-current">${{ producto_rel.precio_final|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+// Cambiar imagen principal
+function changeImage(thumbnail) {
+    const mainImage = document.getElementById('mainProductImage');
+    mainImage.src = thumbnail.src;
+    
+    // Actualizar thumbnails activos
+    document.querySelectorAll('.thumbnail').forEach(img => {
+        img.classList.remove('active');
+    });
+    thumbnail.classList.add('active');
+}
+
+// Control de cantidad
+function increaseQty() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    const maxValue = parseInt(input.max);
+    if (currentValue < maxValue) {
+        input.value = currentValue + 1;
+    }
+}
+
+function decreaseQty() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    const minValue = parseInt(input.min);
+    if (currentValue > minValue) {
+        input.value = currentValue - 1;
+    }
+}
+
+// Tabs
+function openTab(evt, tabName) {
+    const tabContents = document.getElementsByClassName('tab-content');
+    for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove('active');
+    }
+    
+    const tabBtns = document.getElementsByClassName('tab-btn');
+    for (let i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].classList.remove('active');
+    }
+    
+    document.getElementById(tabName).classList.add('active');
+    evt.currentTarget.classList.add('active');
+}
+</script>
+
+{% endblock %}

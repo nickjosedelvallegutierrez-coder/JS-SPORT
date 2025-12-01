@@ -1,0 +1,401 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Mis Pedidos - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Mis Pedidos</span>
+    </div>
+</div>
+
+<section class="orders-section">
+    <div class="container">
+        <div class="section-header-orders">
+            <h1><i class="fas fa-box"></i> Mis Pedidos</h1>
+            <p>Historial completo de tus compras</p>
+        </div>
+
+        {% if pedidos %}
+        <div class="orders-container">
+            {% for pedido in pedidos %}
+            <div class="pedido-card">
+                <div class="pedido-header">
+                    <div class="pedido-info-top">
+                        <h3>Pedido #{{ pedido.numero_pedido }}</h3>
+                        <span class="pedido-status status-{{ pedido.estado }}">
+                            {{ pedido.get_estado_display }}
+                        </span>
+                    </div>
+                    <div class="pedido-date">
+                        <i class="fas fa-calendar"></i>
+                        Realizado el {{ pedido.fecha_pedido|date:"d/m/Y" }} a las {{ pedido.fecha_pedido|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="pedido-body">
+                    <div class="pedido-items">
+                        <h4>Productos ({{ pedido.cantidad_items }} items)</h4>
+                        <div class="items-list">
+                            {% for item in pedido.items.all %}
+                            <div class="item-mini">
+                                {% if item.producto.imagen_principal %}
+                                <img src="{{ item.producto.imagen_principal.url }}" alt="{{ item.producto.nombre }}">
+                                {% else %}
+                                <div class="item-no-image">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                {% endif %}
+                                <div class="item-info-mini">
+                                    <span class="item-name">{{ item.producto.nombre }}</span>
+                                    <span class="item-details">Talla: {{ item.talla }} | Cant: {{ item.cantidad }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="pedido-summary">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span>${{ pedido.subtotal|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Envío:</span>
+                            <span>${{ pedido.costo_envio|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span>${{ pedido.total|floatformat:0 }}</span>
+                        </div>
+                        <div class="pedido-payment">
+                            <i class="fas fa-credit-card"></i>
+                            {{ pedido.get_metodo_pago_display }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pedido-footer">
+                    <div class="pedido-address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Enviado a:</strong>
+                            <p>{{ pedido.direccion }}, {{ pedido.ciudad }}, {{ pedido.departamento }}</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'tienda:detalle_pedido' pedido.numero_pedido %}" class="btn-view-detail">
+                        Ver Detalles <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="no-orders">
+            <div class="no-orders-icon">
+                <i class="fas fa-box-open"></i>
+            </div>
+            <h2>No tienes pedidos</h2>
+            <p>Cuando realices tu primera compra, aparecerá aquí</p>
+            <a href="{% url 'tienda:lista_productos' %}" class="btn btn-primary btn-large">
+                <i class="fas fa-shopping-bag"></i> Explorar Productos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.orders-section {
+    padding: 60px 0;
+    background: var(--gris-claro);
+}
+
+.section-header-orders {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-header-orders h1 {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.section-header-orders p {
+    color: var(--gris-texto);
+    font-size: 18px;
+}
+
+.orders-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.pedido-card {
+    background: var(--blanco);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    transition: var(--transicion);
+}
+
+.pedido-card:hover {
+    box-shadow: var(--sombra-hover);
+}
+
+.pedido-header {
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 25px 30px;
+}
+
+.pedido-info-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.pedido-info-top h3 {
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.pedido-status {
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-pendiente { background: #ffc107; color: #000; }
+.status-confirmado { background: #17a2b8; }
+.status-procesando { background: #6f42c1; }
+.status-enviado { background: #007bff; }
+.status-entregado { background: #28a745; }
+.status-cancelado { background: #dc3545; }
+
+.pedido-date {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.pedido-body {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 30px;
+    padding: 30px;
+}
+
+.pedido-items h4 {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 20px;
+}
+
+.items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.item-mini {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: var(--gris-claro);
+    border-radius: 10px;
+}
+
+.item-mini img,
+.item-no-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.item-no-image {
+    background: var(--gris-medio);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.item-info-mini {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+}
+
+.item-name {
+    font-weight: 700;
+    color: var(--negro);
+    font-size: 14px;
+}
+
+.item-details {
+    color: var(--gris-texto);
+    font-size: 13px;
+}
+
+.pedido-summary {
+    background: var(--gris-claro);
+    padding: 25px;
+    border-radius: 12px;
+    height: fit-content;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    color: var(--gris-medio);
+}
+
+.summary-row.total {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--negro);
+    padding-top: 15px;
+    border-top: 2px solid var(--blanco);
+    margin-top: 10px;
+}
+
+.summary-row.total span:last-child {
+    color: var(--rojo-acento);
+}
+
+.pedido-payment {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--blanco);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--negro);
+}
+
+.pedido-payment i {
+    color: var(--rojo-acento);
+    font-size: 20px;
+}
+
+.pedido-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: var(--gris-claro);
+    border-top: 2px solid var(--blanco);
+}
+
+.pedido-address {
+    display: flex;
+    gap: 15px;
+    color: var(--gris-medio);
+}
+
+.pedido-address i {
+    color: var(--rojo-acento);
+    font-size: 20px;
+    margin-top: 3px;
+}
+
+.pedido-address strong {
+    color: var(--negro);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.pedido-address p {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.btn-view-detail {
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transicion);
+}
+
+.btn-view-detail:hover {
+    background: var(--rojo-acento);
+    transform: translateX(5px);
+}
+
+.no-orders {
+    text-align: center;
+    padding: 100px 20px;
+    background: var(--blanco);
+    border-radius: 15px;
+}
+
+.no-orders-icon {
+    font-size: 120px;
+    color: var(--gris-claro);
+    margin-bottom: 30px;
+}
+
+.no-orders h2 {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 15px;
+}
+
+.no-orders p {
+    color: var(--gris-texto);
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+.btn-large {
+    padding: 16px 35px;
+    font-size: 18px;
+}
+
+@media (max-width: 992px) {
+    .pedido-body {
+        grid-template-columns: 1fr;
+    }
+    
+    .pedido-footer {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+    
+    .pedido-address {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+
+{% endblock %}

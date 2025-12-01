@@ -1,0 +1,208 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}JS SPORT - Inicio{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="hero-subtitle">BIENVENIDO A</span>
+            JS SPORT
+        </h1>
+        <p class="hero-text">Encuentra los mejores zapatos deportivos para tu estilo de vida activo</p>
+        <div class="hero-buttons">
+            <a href="{% url 'tienda:lista_productos' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Ver Productos
+            </a>
+            <a href="#destacados" class="btn btn-secondary">
+                <i class="fas fa-star"></i> Destacados
+            </a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- CATEGORÍAS -->
+<section class="categories-section">
+    <div class="container">
+        <h2 class="section-title">Compra por Categoría</h2>
+        <div class="categories-grid">
+            <a href="{% url 'tienda:lista_productos' %}?genero=H" class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-male"></i>
+                </div>
+                <h3>HOMBRE</h3>
+                <p>Zapatos deportivos para él</p>
+            </a>
+            <a href="{% url 'tienda:lista_productos' %}?genero=M" class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-female"></i>
+                </div>
+                <h3>MUJER</h3>
+                <p>Zapatos deportivos para ella</p>
+            </a>
+            <a href="{% url 'tienda:lista_productos' %}?genero=N" class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-child"></i>
+                </div>
+                <h3>NIÑOS</h3>
+                <p>Zapatos deportivos para los más pequeños</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCTOS DESTACADOS -->
+<section class="products-section" id="destacados">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Productos Destacados</h2>
+            <a href="{% url 'tienda:lista_productos' %}" class="see-all">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for producto in productos_destacados %}
+            <div class="product-card">
+                {% if producto.tiene_descuento %}
+                <div class="product-badge">-{{ producto.porcentaje_descuento }}%</div>
+                {% endif %}
+                
+                <a href="{% url 'tienda:detalle_producto' producto.slug %}" class="product-image">
+                    {% if producto.imagen_principal %}
+                    <img src="{{ producto.imagen_principal.url }}" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <img src="{% static 'tienda/img/no-image.png' %}" alt="Sin imagen">
+                    {% endif %}
+                </a>
+
+                <div class="product-info">
+                    <span class="product-brand">{{ producto.marca.nombre }}</span>
+                    <h3 class="product-name">
+                        <a href="{% url 'tienda:detalle_producto' producto.slug %}">{{ producto.nombre }}</a>
+                    </h3>
+                    
+                    <div class="product-price">
+                        {% if producto.tiene_descuento %}
+                        <span class="price-old">${{ producto.precio|floatformat:0 }}</span>
+                        <span class="price-new">${{ producto.precio_oferta|floatformat:0 }}</span>
+                        {% else %}
+                        <span class="price-current">${{ producto.precio|floatformat:0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'tienda:detalle_producto' producto.slug %}" class="btn btn-add-cart">
+                        <i class="fas fa-shopping-cart"></i> Ver Detalles
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-products">No hay productos destacados disponibles</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCTOS NUEVOS -->
+<section class="products-section bg-light">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Nuevos Lanzamientos</h2>
+            <a href="{% url 'tienda:lista_productos' %}" class="see-all">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for producto in productos_nuevos %}
+            <div class="product-card">
+                <div class="product-badge badge-new">NUEVO</div>
+                
+                <a href="{% url 'tienda:detalle_producto' producto.slug %}" class="product-image">
+                    {% if producto.imagen_principal %}
+                    <img src="{{ producto.imagen_principal.url }}" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <img src="{% static 'tienda/img/no-image.png' %}" alt="Sin imagen">
+                    {% endif %}
+                </a>
+
+                <div class="product-info">
+                    <span class="product-brand">{{ producto.marca.nombre }}</span>
+                    <h3 class="product-name">
+                        <a href="{% url 'tienda:detalle_producto' producto.slug %}">{{ producto.nombre }}</a>
+                    </h3>
+                    
+                    <div class="product-price">
+                        <span class="price-current">${{ producto.precio_final|floatformat:0 }}</span>
+                    </div>
+
+                    <a href="{% url 'tienda:detalle_producto' producto.slug %}" class="btn btn-add-cart">
+                        <i class="fas fa-shopping-cart"></i> Ver Detalles
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-products">No hay productos nuevos disponibles</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CARACTERÍSTICAS -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3>Envío Gratis</h3>
+                <p>En compras superiores a $200.000</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-undo"></i>
+                </div>
+                <h3>Devoluciones</h3>
+                <p>30 días para devoluciones</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Pago Seguro</h3>
+                <p>100% protección de datos</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Soporte 24/7</h3>
+                <p>Atención al cliente siempre</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+    <div class="container">
+        <div class="newsletter-content">
+            <h2>Suscríbete a Nuestro Newsletter</h2>
+            <p>Recibe las últimas ofertas y novedades directamente en tu email</p>
+            <form class="newsletter-form">
+                <input type="email" placeholder="Tu correo electrónico" required>
+                <button type="submit" class="btn btn-primary">Suscribirse</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

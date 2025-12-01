@@ -1,0 +1,421 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Reseña - {{ producto.nombre }} - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{% url 'tienda:lista_productos' %}">Productos</a>
+        <i class="fas fa-chevron-right"></i>
+        <a href="{% url 'tienda:detalle_producto' producto.slug %}">{{ producto.nombre }}</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Escribir Reseña</span>
+    </div>
+</div>
+
+<section class="resena-section">
+    <div class="container">
+        <div class="resena-layout">
+            <!-- PRODUCTO INFO -->
+            <div class="producto-preview">
+                <div class="preview-card">
+                    <h2>Producto a Reseñar</h2>
+                    <div class="producto-box">
+                        {% if producto.imagen_principal %}
+                        <img src="{{ producto.imagen_principal.url }}" alt="{{ producto.nombre }}">
+                        {% else %}
+                        <div class="no-image"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                        <div class="producto-info">
+                            <span class="producto-marca">{{ producto.marca.nombre }}</span>
+                            <h3>{{ producto.nombre }}</h3>
+                            <p class="producto-precio">${{ producto.precio_final|floatformat:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tips-card">
+                    <h3><i class="fas fa-lightbulb"></i> Tips para una buena reseña</h3>
+                    <ul>
+                        <li>✓ Sé específico sobre el producto</li>
+                        <li>✓ Habla sobre comodidad y calidad</li>
+                        <li>✓ Menciona si el talle es correcto</li>
+                        <li>✓ Sé honesto y constructivo</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- FORMULARIO DE RESEÑA -->
+            <div class="resena-form-container">
+                <div class="resena-card">
+                    <h1><i class="fas fa-star"></i> Escribe tu Reseña</h1>
+                    <p class="resena-subtitle">Comparte tu experiencia con otros compradores</p>
+
+                    <form method="post" class="resena-form">
+                        {% csrf_token %}
+
+                        <!-- CALIFICACIÓN -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-star"></i> Calificación *
+                            </label>
+                            <div class="rating-input">
+                                <input type="radio" name="calificacion" value="5" id="star5" required>
+                                <label for="star5" title="5 estrellas - Excelente">
+                                    <i class="fas fa-star"></i>
+                                </label>
+
+                                <input type="radio" name="calificacion" value="4" id="star4" required>
+                                <label for="star4" title="4 estrellas - Muy bueno">
+                                    <i class="fas fa-star"></i>
+                                </label>
+
+                                <input type="radio" name="calificacion" value="3" id="star3" required>
+                                <label for="star3" title="3 estrellas - Bueno">
+                                    <i class="fas fa-star"></i>
+                                </label>
+
+                                <input type="radio" name="calificacion" value="2" id="star2" required>
+                                <label for="star2" title="2 estrellas - Regular">
+                                    <i class="fas fa-star"></i>
+                                </label>
+
+                                <input type="radio" name="calificacion" value="1" id="star1" required>
+                                <label for="star1" title="1 estrella - Malo">
+                                    <i class="fas fa-star"></i>
+                                </label>
+
+                                <span class="rating-text" id="ratingText">Selecciona una calificación</span>
+                            </div>
+                        </div>
+
+                        <!-- COMENTARIO -->
+                        <div class="form-group">
+                            <label for="id_comentario" class="form-label">
+                                <i class="fas fa-comment"></i> Tu Reseña *
+                            </label>
+                            <textarea name="comentario" id="id_comentario" rows="6" class="form-control" required placeholder="Cuéntanos qué te pareció este producto... ¿Qué fue lo que más te gustó? ¿Lo recomendarías?"></textarea>
+                            <span class="char-count"><span id="charCount">0</span>/500 caracteres</span>
+                        </div>
+
+                        <!-- BOTONES -->
+                        <div class="form-actions">
+                            <a href="{% url 'tienda:detalle_producto' producto.slug %}" class="btn btn-cancel">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-paper-plane"></i> Publicar Reseña
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.resena-section {
+    padding: 40px 0 80px;
+    background: var(--gris-claro);
+}
+
+.resena-layout {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 40px;
+}
+
+.preview-card,
+.tips-card,
+.resena-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: var(--sombra);
+}
+
+.preview-card {
+    margin-bottom: 20px;
+}
+
+.preview-card h2,
+.tips-card h3 {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 20px;
+}
+
+.tips-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tips-card h3 i {
+    color: #ffc107;
+}
+
+.producto-box {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.producto-box img,
+.no-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gris-claro);
+    color: var(--gris-medio);
+    font-size: 40px;
+}
+
+.producto-info {
+    flex: 1;
+}
+
+.producto-marca {
+    color: var(--gris-texto);
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.producto-info h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--negro);
+    margin-bottom: 10px;
+}
+
+.producto-precio {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--rojo-acento);
+}
+
+.tips-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tips-card li {
+    padding: 10px 0;
+    color: var(--gris-medio);
+    border-bottom: 1px solid var(--gris-claro);
+}
+
+.tips-card li:last-child {
+    border-bottom: none;
+}
+
+.resena-card h1 {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.resena-card h1 i {
+    color: #ffc107;
+}
+
+.resena-subtitle {
+    color: var(--gris-texto);
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+.form-group {
+    margin-bottom: 30px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 700;
+    color: var(--negro);
+    margin-bottom: 15px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-label i {
+    color: var(--rojo-acento);
+}
+
+.rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.rating-input input {
+    display: none;
+}
+
+.rating-input label {
+    font-size: 40px;
+    color: var(--gris-claro);
+    cursor: pointer;
+    transition: var(--transicion);
+}
+
+.rating-input label:hover,
+.rating-input label:hover ~ label,
+.rating-input input:checked ~ label {
+    color: #ffc107;
+}
+
+.rating-text {
+    font-weight: 700;
+    color: var(--gris-medio);
+    margin-left: 20px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid var(--gris-claro);
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    transition: var(--transicion);
+    resize: vertical;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--negro);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+}
+
+.char-count {
+    display: block;
+    text-align: right;
+    color: var(--gris-texto);
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+}
+
+.btn {
+    padding: 14px 30px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transicion);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+}
+
+.btn-cancel {
+    background: var(--gris-claro);
+    color: var(--negro);
+}
+
+.btn-cancel:hover {
+    background: var(--gris-medio);
+    color: var(--blanco);
+}
+
+.btn-submit {
+    background: var(--rojo-acento);
+    color: var(--blanco);
+}
+
+.btn-submit:hover {
+    background: #cc0000;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 992px) {
+    .resena-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Rating interactivo
+    const ratingInputs = document.querySelectorAll('.rating-input input');
+    const ratingText = document.getElementById('ratingText');
+    
+    const ratingTexts = {
+        '5': '⭐⭐⭐⭐⭐ Excelente',
+        '4': '⭐⭐⭐⭐ Muy bueno',
+        '3': '⭐⭐⭐ Bueno',
+        '2': '⭐⭐ Regular',
+        '1': '⭐ Malo'
+    };
+    
+    ratingInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            ratingText.textContent = ratingTexts[this.value];
+            ratingText.style.color = 'var(--rojo-acento)';
+        });
+    });
+    
+    // Contador de caracteres
+    const comentario = document.getElementById('id_comentario');
+    const charCount = document.getElementById('charCount');
+    
+    if (comentario && charCount) {
+        comentario.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            
+            if (count > 500) {
+                charCount.style.color = '#dc3545';
+                this.value = this.value.substring(0, 500);
+            } else if (count > 450) {
+                charCount.style.color = '#ffc107';
+            } else {
+                charCount.style.color = 'var(--gris-texto)';
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

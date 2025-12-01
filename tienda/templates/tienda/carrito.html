@@ -1,0 +1,139 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Carrito de Compras - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Carrito</span>
+    </div>
+</div>
+
+<section class="cart-section">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-shopping-cart"></i> Tu Carrito de Compras
+        </h1>
+
+        {% if carrito and carrito.items.all %}
+        <div class="cart-layout">
+            <!-- ITEMS DEL CARRITO -->
+            <div class="cart-items">
+                {% for item in carrito.items.all %}
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        {% if item.producto.imagen_principal %}
+                        <img src="{{ item.producto.imagen_principal.url }}" alt="{{ item.producto.nombre }}">
+                        {% else %}
+                        <img src="{% static 'tienda/img/no-image.png' %}" alt="Sin imagen">
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-item-details">
+                        <h3 class="cart-item-name">
+                            <a href="{% url 'tienda:detalle_producto' item.producto.slug %}">
+                                {{ item.producto.nombre }}
+                            </a>
+                        </h3>
+                        <p class="cart-item-brand">{{ item.producto.marca.nombre }}</p>
+                        <p class="cart-item-size">Talla: <strong>{{ item.talla.talla }}</strong></p>
+                    </div>
+
+                    <div class="cart-item-quantity">
+                        <form method="post" action="{% url 'tienda:actualizar_carrito' item.id %}">
+                            {% csrf_token %}
+                            <div class="quantity-controls-cart">
+                                <button type="button" class="qty-btn" onclick="this.nextElementSibling.value = Math.max(1, parseInt(this.nextElementSibling.value) - 1)">-</button>
+                                <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1" max="{{ item.talla.stock }}" class="qty-input">
+                                <button type="button" class="qty-btn" onclick="this.previousElementSibling.value = Math.min({{ item.talla.stock }}, parseInt(this.previousElementSibling.value) + 1)">+</button>
+                            </div>
+                            <button type="submit" class="btn-update-cart">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="cart-item-price">
+                        <p class="item-price">${{ item.precio_unitario|floatformat:0 }}</p>
+                        <p class="item-total">Total: <strong>${{ item.total|floatformat:0 }}</strong></p>
+                    </div>
+
+                    <div class="cart-item-remove">
+                        <form method="post" action="{% url 'tienda:eliminar_del_carrito' item.id %}" onsubmit="return confirm('¿Eliminar este producto del carrito?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-remove">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- RESUMEN DEL PEDIDO -->
+            <div class="cart-summary">
+                <h3>Resumen del Pedido</h3>
+                
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span>Subtotal ({{ carrito.total_items }} items):</span>
+                        <span class="summary-value">${{ carrito.subtotal|floatformat:0 }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Envío:</span>
+                        <span class="summary-value">$15.000</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span class="summary-value-total">${{ carrito.subtotal|add:15000|floatformat:0 }}</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'tienda:checkout' %}" class="btn btn-checkout">
+                    <i class="fas fa-credit-card"></i> Proceder al Pago
+                </a>
+
+                <a href="{% url 'tienda:lista_productos' %}" class="btn btn-continue-shopping">
+                    <i class="fas fa-arrow-left"></i> Seguir Comprando
+                </a>
+
+                <!-- Información adicional -->
+                <div class="cart-info">
+                    <div class="info-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Envío gratis en compras mayores a $200.000</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Compra 100% segura</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-undo"></i>
+                        <span>Devolución gratuita en 30 días</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- CARRITO VACÍO -->
+        <div class="empty-cart">
+            <div class="empty-cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h2>Tu carrito está vacío</h2>
+            <p>Agrega productos para comenzar tu compra</p>
+            <a href="{% url 'tienda:lista_productos' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Explorar Productos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Contacto - JS SPORT{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Contacto</span>
+    </div>
+</div>
+
+<section class="contact-section">
+    <div class="container">
+        <div class="section-header-center">
+            <h1>Contáctanos</h1>
+            <p>Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos lo antes posible.</p>
+        </div>
+
+        <div class="contact-layout">
+            <!-- FORMULARIO DE CONTACTO -->
+            <div class="contact-form-container">
+                <form method="post" class="contact-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombre">
+                                <i class="fas fa-user"></i> Nombre Completo
+                            </label>
+                            <input type="text" id="nombre" name="nombre" class="form-control" required placeholder="Tu nombre">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i> Correo Electrónico
+                            </label>
+                            <input type="email" id="email" name="email" class="form-control" required placeholder="tu@email.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asunto">
+                            <i class="fas fa-tag"></i> Asunto
+                        </label>
+                        <select id="asunto" name="asunto" class="form-control" required>
+                            <option value="">Selecciona un asunto</option>
+                            <option value="consulta">Consulta general</option>
+                            <option value="pedido">Consulta sobre pedido</option>
+                            <option value="producto">Información de producto</option>
+                            <option value="devolucion">Devolución o cambio</option>
+                            <option value="sugerencia">Sugerencia</option>
+                            <option value="queja">Queja o reclamo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensaje">
+                            <i class="fas fa-comment"></i> Mensaje
+                        </label>
+                        <textarea id="mensaje" name="mensaje" class="form-control" rows="6" required placeholder="Escribe tu mensaje aquí..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-paper-plane"></i> Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+
+            <!-- INFORMACIÓN DE CONTACTO -->
+            <div class="contact-info-container">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Dirección</h3>
+                    <p>Calle 123 #45-67<br>Barranquilla, Atlántico<br>Colombia</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h3>Teléfono</h3>
+                    <p>+57 300 123 4567<br>Lun - Vie: 8:00 AM - 6:00 PM<br>Sáb: 9:00 AM - 2:00 PM</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3>Email</h3>
+                    <p>info@jssport.com<br>ventas@jssport.com<br>soporte@jssport.com</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Horario de Atención</h3>
+                    <p>Lunes a Viernes: 8:00 AM - 6:00 PM<br>Sábados: 9:00 AM - 2:00 PM<br>Domingos: Cerrado</p>
+                </div>
+
+                <!-- REDES SOCIALES -->
+                <div class="contact-social">
+                    <h3>Síguenos</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPA (Opcional) -->
+        <div class="map-container">
+            <h2>Encuéntranos</h2>
+            <div class="map-placeholder">
+                <i class="fas fa-map-marked-alt"></i>
+                <p>Mapa interactivo (Google Maps se puede integrar aquí)</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.contact-section {
+    padding: 60px 0;
+}
+
+.section-header-center {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-header-center h1 {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 15px;
+}
+
+.section-header-center p {
+    font-size: 18px;
+    color: var(--gris-texto);
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 50px;
+    margin-bottom: 60px;
+}
+
+.contact-form-container {
+    background: var(--blanco);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: var(--sombra);
+}
+
+.contact-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.contact-form .form-group {
+    margin-bottom: 25px;
+}
+
+.contact-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--negro);
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.contact-form label i {
+    color: var(--rojo-acento);
+}
+
+.btn-large {
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+}
+
+.contact-info-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.info-card {
+    background: var(--blanco);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: var(--sombra);
+    text-align: center;
+}
+
+.info-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--negro);
+    color: var(--blanco);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 15px;
+}
+
+.info-card h3 {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--negro);
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    color: var(--gris-texto);
+    line-height: 1.8;
+}
+
+.contact-social {
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.contact-social h3 {
+    margin-bottom: 20px;
+    font-weight: 900;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.social-link {
+    width: 45px;
+    height: 45px;
+    background: var(--gris-medio);
+    color: var(--blanco);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: var(--transicion);
+}
+
+.social-link:hover {
+    background: var(--rojo-acento);
+    transform: translateY(-3px);
+}
+
+.map-container {
+    text-align: center;
+}
+
+.map-container h2 {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 30px;
+    color: var(--negro);
+}
+
+.map-placeholder {
+    background: var(--gris-claro);
+    padding: 100px;
+    border-radius: 15px;
+    color: var(--gris-texto);
+}
+
+.map-placeholder i {
+    font-size: 60px;
+    margin-bottom: 20px;
+    display: block;
+}
+
+@media (max-width: 992px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-form .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

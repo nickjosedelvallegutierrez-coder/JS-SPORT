@@ -1,0 +1,66 @@
+{% extends 'tienda/base.html' %}
+{% block title %}Envíos y Devoluciones - JS SPORT{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Envíos y Devoluciones</span>
+    </div>
+</div>
+
+<section class="info-page">
+    <div class="container">
+        <h1>Envíos y Devoluciones</h1>
+
+        <div class="info-section">
+            <h2><i class="fas fa-shipping-fast"></i> Política de Envíos</h2>
+            
+            <h3>Tiempos de Entrega</h3>
+            <ul>
+                <li><strong>Principales ciudades:</strong> 24-48 horas hábiles</li>
+                <li><strong>Municipios:</strong> 3-5 días hábiles</li>
+                <li><strong>Zonas especiales:</strong> 5-7 días hábiles</li>
+            </ul>
+
+            <h3>Costos de Envío</h3>
+            <ul>
+                <li>Compras mayores a $200.000: <strong>ENVÍO GRATIS</strong></li>
+                <li>Barranquilla y área metropolitana: $10.000</li>
+                <li>Principales ciudades: $15.000</li>
+                <li>Resto del país: $20.000</li>
+            </ul>
+
+            <h3>Empresas de Mensajería</h3>
+            <p>Trabajamos con Servientrega, Coordinadora y Deprisa para garantizar entregas seguras y rápidas.</p>
+        </div>
+
+        <div class="info-section">
+            <h2><i class="fas fa-undo"></i> Política de Devoluciones</h2>
+            
+            <h3>Plazo para Devoluciones</h3>
+            <p>Tienes 30 días calendario desde la recepción del producto para solicitar una devolución o cambio.</p>
+
+            <h3>Condiciones para Devoluciones</h3>
+            <ul>
+                <li>Producto sin usar y en perfecto estado</li>
+                <li>Embalaje y etiquetas originales intactas</li>
+                <li>Incluir factura de compra</li>
+                <li>No aplica para productos en oferta o descuento mayor al 50%</li>
+            </ul>
+
+            <h3>Proceso de Devolución</h3>
+            <ol>
+                <li>Contacta nuestro servicio al cliente</li>
+                <li>Proporciona número de pedido y motivo</li>
+                <li>Empaca el producto correctamente</li>
+                <li>Espera la recolección o envía a nuestra dirección</li>
+                <li>Recibirás reembolso en 5-7 días hábiles</li>
+            </ol>
+
+            <h3>Cambios</h3>
+            <p>Los cambios por talla o modelo están sujetos a disponibilidad. El costo de envío del cambio es gratuito si el error fue nuestro.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'tienda/base.html' %}
+{% block title %}Preguntas Frecuentes - JS SPORT{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+    <div class="container">
+        <a href="{% url 'tienda:index' %}">Inicio</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>Preguntas Frecuentes</span>
+    </div>
+</div>
+
+<section class="info-page">
+    <div class="container">
+        <h1>Preguntas Frecuentes</h1>
+        
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Cómo puedo realizar una compra?</h3>
+                <p>Simplemente navega por nuestro catálogo, selecciona tus productos favoritos, elige tu talla y cantidad, agrégalos al carrito y procede al checkout. Aceptamos tarjetas de crédito/débito y pago contra entrega.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Cuánto tarda el envío?</h3>
+                <p>Los envíos a principales ciudades tardan 24-48 horas. Para municipios, el tiempo puede ser de 3-5 días hábiles.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Puedo devolver un producto?</h3>
+                <p>Sí, tienes 30 días desde la recepción para devolver productos sin usar y con etiquetas originales.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Los productos son originales?</h3>
+                <p>Absolutamente. Todos nuestros productos son 100% originales y vienen con garantía del fabricante.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Cómo sé mi talla correcta?</h3>
+                <p>En cada producto encontrarás una guía de tallas. Si tienes dudas, contáctanos y te asesoraremos.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3><i class="fas fa-question-circle"></i> ¿Hacen envíos a todo Colombia?</h3>
+                <p>Sí, realizamos envíos a todo el país a través de nuestras empresas de mensajería asociadas.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
